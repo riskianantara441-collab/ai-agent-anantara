@@ -1,0 +1,54 @@
+
+name: Build ANANTARA AI OFFICE APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -q ANANTARA_AI_OFFICE_ANDROID_BUILD.zip
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        working-directory: ANANTARA_AI_OFFICE_ANDROID_BUILD
+        run: npm install
+
+      - name: Create Android project
+        working-directory: ANANTARA_AI_OFFICE_ANDROID_BUILD
+        run: npx cap add android
+
+      - name: Sync Android
+        working-directory: ANANTARA_AI_OFFICE_ANDROID_BUILD
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: ANANTARA_AI_OFFICE_ANDROID_BUILD/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANANTARA-AI-OFFICE-APK
+          path: ANANTARA_AI_OFFICE_ANDROID_BUILD/android/app/build/outputs/apk/debug/app-debug.apk
+          
